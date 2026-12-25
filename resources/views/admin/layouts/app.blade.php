@@ -9,7 +9,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 </head>
-<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+<body class="min-h-screen overflow-x-hidden bg-paper font-sans text-ink antialiased">
     <header class="border-b border-ink">
         <div class="mx-auto flex min-h-16 w-[calc(100%-2rem)] max-w-6xl items-center justify-between gap-4">
             <a class="font-editorial text-xl font-bold" href="{{ route('admin.dashboard') }}">Aryavarth <span class="font-sans text-xs font-normal text-muted">Admin</span></a>
@@ -21,6 +21,9 @@
                 @if (auth('admin')->user()->hasPermission('epaper.manage'))
                     <a class="text-sm text-muted hover:text-ink" href="{{ route('admin.epaper.index') }}">E-paper</a>
                 @endif
+                <a class="text-sm text-muted hover:text-ink" href="{{ route('admin.cartoons.index') }}">Cartoons</a>
+                <a class="text-sm text-muted hover:text-ink" href="{{ route('admin.polls.index') }}">Polls</a>
+                <a class="text-sm text-muted hover:text-ink" href="{{ route('admin.stories.index') }}">Stories</a>
                 @if (auth('admin')->user()->hasPermission('categories.manage'))
                     <a class="text-sm text-muted hover:text-ink" href="{{ route('admin.categories.index') }}">Categories</a>
                 @endif

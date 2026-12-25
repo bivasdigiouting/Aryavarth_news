@@ -84,6 +84,15 @@ class SettingsController extends Controller
                 Setting::set('site.seo_keywords', $validated['seo_keywords'] ?? '', 'site', 'string', 'Default search keywords.', true);
                 Setting::set('site.youtube_playlist_id', $youtubePlaylistId ?? '', 'site', 'string', 'YouTube uploads playlist ID.');
                 Setting::set('site.x_profile_url', $xProfileUrl ?? '', 'site', 'string', 'Public X profile URL.', true);
+                Setting::set('site.facebook_url', $validated['facebook_url'] ?? '', 'site', 'string', 'Public Facebook URL.', true);
+                Setting::set('site.instagram_url', $validated['instagram_url'] ?? '', 'site', 'string', 'Public Instagram URL.', true);
+                Setting::set('site.youtube_url', $validated['youtube_url'] ?? '', 'site', 'string', 'Public YouTube URL.', true);
+                Setting::set('site.linkedin_url', $validated['linkedin_url'] ?? '', 'site', 'string', 'Public LinkedIn URL.', true);
+                Setting::set('site.telegram_url', $validated['telegram_url'] ?? '', 'site', 'string', 'Public Telegram URL.', true);
+                Setting::set('site.contact_us_content', $validated['contact_us_content'] ?? '', 'site', 'string', 'Contact Us page content.', true);
+                Setting::set('site.about_cmd_content', $validated['about_cmd_content'] ?? '', 'site', 'string', 'About CMD page content.', true);
+                Setting::set('site.our_team_content', $validated['our_team_content'] ?? '', 'site', 'string', 'Our Team page content.', true);
+                Setting::set('site.business_links', $validated['business_links'] ?? '', 'site', 'string', 'Other business website links.', true);
                 Setting::set('site.adsense_enabled', (bool) ($validated['adsense_enabled'] ?? false), 'site', 'boolean', 'Whether Google AdSense is enabled.', true);
                 Setting::set('site.adsense_client_id', SiteSettings::adsenseClientId($validated['adsense_client_id'] ?? null) ?? '', 'site', 'string', 'Google AdSense Publisher ID.', true);
                 Setting::set('site.adsense_slot_header', SiteSettings::adsenseSlotId($validated['adsense_slot_header'] ?? null) ?? '', 'site', 'string', 'Google AdSense header banner slot ID.', true);

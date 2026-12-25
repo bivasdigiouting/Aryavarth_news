@@ -221,6 +221,56 @@
             </label>
         </section>
 
+        <section class="grid gap-5 rounded-3xl border border-line bg-white/80 p-6 md:grid-cols-2" aria-labelledby="social-links-title">
+            <div class="md:col-span-2">
+                <h2 id="social-links-title" class="font-editorial text-2xl font-bold">Social Media Links</h2>
+                <p class="mt-1 text-sm text-muted">Add your social media URLs to display them in the sidebar and footer.</p>
+            </div>
+            <label class="grid gap-2 text-sm font-semibold" for="facebook_url">
+                Facebook URL
+                <input class="rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="facebook_url" name="facebook_url" type="url" maxlength="255" placeholder="https://facebook.com/yourpage" value="{{ old('facebook_url', $settings['facebook_url'] ?? '') }}">
+            </label>
+            <label class="grid gap-2 text-sm font-semibold" for="instagram_url">
+                Instagram URL
+                <input class="rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="instagram_url" name="instagram_url" type="url" maxlength="255" placeholder="https://instagram.com/yourhandle" value="{{ old('instagram_url', $settings['instagram_url'] ?? '') }}">
+            </label>
+            <label class="grid gap-2 text-sm font-semibold" for="youtube_url">
+                YouTube URL
+                <input class="rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="youtube_url" name="youtube_url" type="url" maxlength="255" placeholder="https://youtube.com/@yourchannel" value="{{ old('youtube_url', $settings['youtube_url'] ?? '') }}">
+            </label>
+            <label class="grid gap-2 text-sm font-semibold" for="linkedin_url">
+                LinkedIn URL
+                <input class="rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="linkedin_url" name="linkedin_url" type="url" maxlength="255" placeholder="https://linkedin.com/company/yourpage" value="{{ old('linkedin_url', $settings['linkedin_url'] ?? '') }}">
+            </label>
+            <label class="grid gap-2 text-sm font-semibold" for="telegram_url">
+                Telegram URL
+                <input class="rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="telegram_url" name="telegram_url" type="url" maxlength="255" placeholder="https://t.me/yourchannel" value="{{ old('telegram_url', $settings['telegram_url'] ?? '') }}">
+            </label>
+        </section>
+
+        <section class="grid gap-5 rounded-3xl border border-line bg-white/80 p-6" aria-labelledby="dynamic-pages-title">
+            <div>
+                <h2 id="dynamic-pages-title" class="font-editorial text-2xl font-bold">Dynamic Pages Content</h2>
+                <p class="mt-1 text-sm text-muted">Edit the content for Contact Us, About CMD, and Our Team pages (HTML or plain text).</p>
+            </div>
+            <label class="grid gap-2 text-sm font-semibold" for="contact_us_content">
+                Contact Us Page Content
+                <textarea class="min-h-28 rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="contact_us_content" name="contact_us_content" maxlength="20000">{{ old('contact_us_content', $settings['contact_us_content'] ?? '') }}</textarea>
+            </label>
+            <label class="grid gap-2 text-sm font-semibold" for="about_cmd_content">
+                About CMD Page Content
+                <textarea class="min-h-28 rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="about_cmd_content" name="about_cmd_content" maxlength="20000">{{ old('about_cmd_content', $settings['about_cmd_content'] ?? '') }}</textarea>
+            </label>
+            <label class="grid gap-2 text-sm font-semibold" for="our_team_content">
+                Our Team Page Content
+                <textarea class="min-h-28 rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="our_team_content" name="our_team_content" maxlength="20000">{{ old('our_team_content', $settings['our_team_content'] ?? '') }}</textarea>
+            </label>
+            <label class="grid gap-2 text-sm font-semibold" for="business_links">
+                Other Business Websites (one per line: <code>Site Name | https://example.com</code>)
+                <textarea class="min-h-24 rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="business_links" name="business_links" maxlength="5000" placeholder="Our Store | https://store.example.com">{{ old('business_links', $settings['business_links'] ?? '') }}</textarea>
+            </label>
+        </section>
+
         <div>
             <button class="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper hover:bg-red" type="submit">Save settings</button>
         </div>

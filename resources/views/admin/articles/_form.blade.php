@@ -11,7 +11,7 @@
     }
 @endphp
 
-<form class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]" method="POST" enctype="multipart/form-data" action="{{ $editing ? route('admin.articles.update', $article) : route('admin.articles.store') }}">
+<form class="mt-8 grid w-full max-w-full gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]" method="POST" enctype="multipart/form-data" action="{{ $editing ? route('admin.articles.update', $article) : route('admin.articles.store') }}">
     @csrf
     @if ($editing)
         @method('PUT')
@@ -112,7 +112,7 @@
         @endif
     </section>
 
-    <div class="grid content-start gap-5">
+    <div class="grid min-w-0 content-start gap-5">
         <label class="grid gap-2 text-sm font-semibold" for="title">
             Headline
             <input class="rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="title" name="title" maxlength="180" required data-news-title value="{{ old('title', $article?->title) }}">
@@ -139,10 +139,10 @@
         </div>
     </div>
 
-    <aside class="grid content-start gap-5">
+    <aside class="grid min-w-0 content-start gap-5">
         <div class="grid gap-2">
             <label class="text-sm font-semibold" for="primary_category_id">Primary category</label>
-            <select class="rounded-xl border border-ink/20 bg-white px-4 py-3 text-sm" id="primary_category_id" name="primary_category_id" required>
+            <select class="w-full min-w-0 rounded-xl border border-ink/20 bg-white px-4 py-3 text-sm" id="primary_category_id" name="primary_category_id" required>
                 <option value="">Choose category</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}" @selected((string) old('primary_category_id', $article?->primary_category_id) === (string) $category->id)>{{ $category->full_path }}</option>
@@ -151,25 +151,31 @@
         </div>
         <fieldset class="grid gap-2">
             <legend class="text-sm font-semibold">Categories</legend>
-            <select class="min-h-36 rounded-xl border border-ink/20 bg-white px-3 py-2 text-sm" name="category_ids[]" multiple required>
+            <div class="grid max-h-44 gap-2 overflow-y-auto rounded-xl border border-ink/20 bg-white p-3 text-sm">
                 @foreach ($categories as $category)
-                    <option value="{{ $category->id }}" @selected(in_array((string) $category->id, array_map('strval', $selectedCategories), true))>{{ $category->full_path }}</option>
+                    <label class="flex cursor-pointer items-center gap-2.5">
+                        <input class="size-4 shrink-0 accent-red" type="checkbox" name="category_ids[]" value="{{ $category->id }}" @checked(in_array((string) $category->id, array_map('strval', $selectedCategories), true))>
+                        <span>{{ $category->full_path }}</span>
+                    </label>
                 @endforeach
-            </select>
+            </div>
             <p class="text-xs text-muted">Select at least one category, including the primary category.</p>
         </fieldset>
         <fieldset class="grid gap-2">
             <legend class="text-sm font-semibold">Tags</legend>
-            <select class="min-h-28 rounded-xl border border-ink/20 bg-white px-3 py-2 text-sm" name="tag_ids[]" multiple>
+            <div class="grid max-h-40 gap-2 overflow-y-auto rounded-xl border border-ink/20 bg-white p-3 text-sm">
                 @foreach ($tags as $tag)
-                    <option value="{{ $tag->id }}" @selected(in_array((string) $tag->id, array_map('strval', $selectedTags), true))>{{ $tag->name }}</option>
+                    <label class="flex cursor-pointer items-center gap-2.5">
+                        <input class="size-4 shrink-0 accent-red" type="checkbox" name="tag_ids[]" value="{{ $tag->id }}" @checked(in_array((string) $tag->id, array_map('strval', $selectedTags), true))>
+                        <span>{{ $tag->name }}</span>
+                    </label>
                 @endforeach
-            </select>
+            </div>
             <input class="rounded-xl border border-ink/20 bg-white px-3 py-2 text-sm" name="new_tags" type="text" maxlength="500" placeholder="Add new tags (comma separated)" value="{{ old('new_tags') }}">
         </fieldset>
         <div class="grid gap-2">
             <label class="text-sm font-semibold" for="featured_media_id">Featured image</label>
-            <select class="rounded-xl border border-ink/20 bg-white px-4 py-3 text-sm" id="featured_media_id" name="featured_media_id">
+            <select class="w-full min-w-0 rounded-xl border border-ink/20 bg-white px-4 py-3 text-sm" id="featured_media_id" name="featured_media_id">
                 <option value="">No featured image</option>
                 @foreach ($mediaItems as $media)
                     <option value="{{ $media->id }}" @selected((string) old('featured_media_id', $article?->featured_media_id) === (string) $media->id)>{{ $media->alt_text ?: $media->original_filename }}</option>
@@ -180,7 +186,7 @@
             @endif
             <label class="mt-2 grid gap-2 text-sm font-semibold" for="featured_image">
                 Upload and attach a new image
-                <input class="rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white" id="featured_image" name="featured_image" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.avif,.tif,.tiff,.bmp,.svg">
+                <input class="w-full min-w-0 rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white" id="featured_image" name="featured_image" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.avif,.tif,.tiff,.bmp,.svg">
             </label>
             <p class="text-xs text-muted">A new upload is added to the media library and attached to this news. It replaces the selected image.</p>
             <label class="grid gap-2 text-sm font-semibold" for="featured_image_alt_text">
@@ -203,7 +209,7 @@
         </label>
         <label class="grid gap-2 text-sm font-semibold" for="status">
             Editorial status
-            <select class="rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="status" name="status" required>
+            <select class="w-full min-w-0 rounded-xl border border-ink/20 bg-white px-4 py-3 font-normal" id="status" name="status" required>
                 @foreach ($statuses as $status => $label)
                     <option value="{{ $status }}" @selected(old('status', $article?->status ?? 'draft') === $status)>{{ $label }}</option>
                 @endforeach

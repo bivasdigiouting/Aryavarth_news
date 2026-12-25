@@ -49,7 +49,7 @@
                             <p class="text-[11px] font-bold uppercase tracking-wider text-[#b91c1c]">
                                 {{ $story->primaryCategory?->name ?? 'News' }}
                             </p>
-                            <h2 class="mt-1 font-editorial text-[17px] font-bold leading-snug text-[#111]">
+                            <h2 class="mt-1 font-editorial text-lg font-bold leading-snug text-[#111]">
                                 <a href="{{ route('news.show', $story) }}" class="hover:text-[#b91c1c]">{{ $story->title }}</a>
                             </h2>
                         </article>
@@ -64,11 +64,11 @@
                         <p class="text-xs font-bold uppercase tracking-wider text-[#b91c1c]">
                             {{ $leadStory->primaryCategory?->name ?? 'Top Story' }}
                         </p>
-                        <h1 class="mt-1.5 font-editorial text-3xl font-black leading-[1.15] text-[#111] sm:text-4xl">
+                        <h1 class="mt-1.5 font-editorial text-2xl font-black leading-tight text-[#111] sm:text-3xl">
                             <a href="{{ route('news.show', $leadStory) }}" class="hover:text-[#b91c1c]">{{ $leadStory->title }}</a>
                         </h1>
                         @if ($leadStory->summary)
-                            <p class="mt-3 text-[15px] leading-relaxed text-[#444]">{{ $leadStory->summary }}</p>
+                            <p class="mt-3 text-base leading-relaxed text-[#444]">{{ $leadStory->summary }}</p>
                         @endif
                         @if ($leadStory->featuredMedia)
                             <a href="{{ route('news.show', $leadStory) }}" class="mt-4 block overflow-hidden bg-[#f0f0f0]">
@@ -111,6 +111,74 @@
             <section class="rounded border border-dashed border-[#d4d4d4] bg-white p-10 text-center">
                 <h1 class="font-editorial text-2xl font-bold">No published news yet</h1>
                 <p class="mt-2 text-sm text-[#666]">Publish articles from the admin panel to populate the front page.</p>
+            </section>
+        @endif
+
+        {{-- Live Cricket & Football Scores --}}
+        <x-live-sports-strip />
+
+        {{-- Today's Cartoon & Reader Poll --}}
+        @php
+            $activeCartoon = \App\Models\Cartoon::query()->where('is_active', true)->latest('posted_at')->first();
+            $activePoll = \App\Models\Poll::query()->where('is_active', true)->with('options')->latest()->first();
+        @endphp
+        @if ($activeCartoon || $activePoll)
+            <section class="my-8 grid gap-6 border-b border-[#e5e5e5] pb-8 md:grid-cols-12" aria-label="Cartoon and Reader Poll">
+                @if ($activeCartoon)
+                    <div class="{{ $activePoll ? 'md:col-span-6' : 'md:col-span-12' }} rounded-xl border border-[#e5e5e5] bg-white p-5">
+                        <p class="text-xs font-black uppercase tracking-[0.16em] text-[#b91c1c]">Today's Cartoon</p>
+                        @if ($activeCartoon->title)
+                            <h2 class="mt-1 font-editorial text-xl font-bold text-[#111]">{{ $activeCartoon->title }}</h2>
+                        @endif
+                        <div class="mt-3 overflow-hidden rounded-lg bg-[#f8f8f8]">
+                            <img class="max-h-80 w-full object-contain" src="{{ $activeCartoon->image_url }}" alt="{{ $activeCartoon->title ?: "Today's Cartoon" }}" loading="lazy">
+                        </div>
+                        @if ($activeCartoon->short_story)
+                            <p class="mt-3 text-sm leading-relaxed text-[#444]">{{ $activeCartoon->short_story }}</p>
+                        @endif
+                    </div>
+                @endif
+
+                @if ($activePoll)
+                    @php
+                        $hasVoted = session()->has("voted_poll_{$activePoll->id}");
+                        $totalVotes = max(1, $activePoll->options->sum('votes'));
+                    @endphp
+                    <div class="{{ $activeCartoon ? 'md:col-span-6' : 'md:col-span-12' }} rounded-xl border border-[#e5e5e5] bg-white p-5">
+                        <p class="text-xs font-black uppercase tracking-[0.16em] text-[#b91c1c]">Reader Poll</p>
+                        <h2 class="mt-1 font-editorial text-xl font-bold text-[#111]">{{ $activePoll->question }}</h2>
+                        @if ($hasVoted)
+                            <div class="mt-4 grid gap-3">
+                                @foreach ($activePoll->options as $opt)
+                                    @php $pct = round(($opt->votes / $totalVotes) * 100); @endphp
+                                    <div>
+                                        <div class="flex justify-between text-sm font-semibold text-[#111]">
+                                            <span>{{ $opt->label }}</span>
+                                            <span>{{ $pct }}%</span>
+                                        </div>
+                                        <div class="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-[#e5e5e5]">
+                                            <div class="h-full bg-[#b91c1c]" style="width: {{ $pct }}%"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                                <p class="mt-1 text-xs text-[#666]">Total votes: {{ $activePoll->options->sum('votes') }}</p>
+                            </div>
+                        @else
+                            <form class="mt-4 grid gap-2.5" method="POST" action="{{ route('polls.vote', $activePoll) }}">
+                                @csrf
+                                @foreach ($activePoll->options as $opt)
+                                    <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-[#e5e5e5] px-4 py-2.5 text-sm font-semibold hover:border-[#b91c1c]">
+                                        <input type="radio" name="option_id" value="{{ $opt->id }}" required class="accent-[#b91c1c]">
+                                        <span>{{ $opt->label }}</span>
+                                    </label>
+                                @endforeach
+                                <button type="submit" class="mt-2 w-fit rounded-full bg-[#111] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#b91c1c]">
+                                    Vote
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                @endif
             </section>
         @endif
 
@@ -164,18 +232,85 @@
             </section>
         @endforeach
 
-        {{-- Video / YouTube Section --}}
+        {{-- Video / YouTube Section (Indian Express Style) --}}
         @if ($siteSettings['youtube_playlist_embed_url'])
-            <section class="mt-8 border-t-2 border-[#111] pt-6">
-                <div class="mb-4 flex items-baseline justify-between">
-                    <h2 class="font-editorial text-xl font-black uppercase tracking-tight text-[#111]">Videos</h2>
-                    @if ($siteSettings['youtube_playlist_url'])
-                        <a href="{{ $siteSettings['youtube_playlist_url'] }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold uppercase tracking-wider text-[#b91c1c] hover:underline">Watch on YouTube &rarr;</a>
-                    @endif
+            @php
+                $ytPlaylistId = \App\Support\SiteSettings::youtubePlaylistId(\App\Models\Setting::get('site.youtube_playlist_id'));
+                $ytVideos = [];
+                if ($ytPlaylistId) {
+                    $ytVideos = \Illuminate\Support\Facades\Cache::remember("yt_playlist_{$ytPlaylistId}", 900, function () use ($ytPlaylistId) {
+                        try {
+                            $res = \Illuminate\Support\Facades\Http::timeout(4)->get("https://www.youtube.com/feeds/videos.xml?playlist_id={$ytPlaylistId}");
+                            if ($res->successful()) {
+                                $xml = @simplexml_load_string($res->body(), 'SimpleXMLElement', LIBXML_NOCDATA);
+                                if ($xml && isset($xml->entry)) {
+                                    $items = [];
+                                    foreach ($xml->entry as $entry) {
+                                        $yt = $entry->children('http://www.youtube.com/xml/schemas/2015');
+                                        $vidId = (string) ($yt->videoId ?? '');
+                                        if ($vidId !== '') {
+                                            $items[] = [
+                                                'id' => $vidId,
+                                                'title' => (string) $entry->title,
+                                                'thumb' => "https://i.ytimg.com/vi/{$vidId}/hqdefault.jpg",
+                                            ];
+                                        }
+                                        if (count($items) >= 5) break;
+                                    }
+                                    return $items;
+                                }
+                            }
+                        } catch (\Throwable) {}
+                        return [];
+                    });
+                }
+                $leadVideo = $ytVideos[0] ?? null;
+                $gridVideos = array_slice($ytVideos, 1, 4);
+            @endphp
+            <section class="-mx-4 mt-10 bg-[#232b3b] px-4 py-8 text-white sm:mx-0 sm:rounded-xl sm:px-6" aria-label="Videos">
+                <div class="mb-5 flex items-center justify-between">
+                    <a href="{{ $siteSettings['youtube_playlist_url'] ?: '#' }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-wider text-white hover:text-[#facc15]">
+                        <span>Videos</span>
+                        <span>&rsaquo;</span>
+                    </a>
                 </div>
-                <div class="aspect-video w-full overflow-hidden rounded bg-black">
-                    <iframe class="h-full w-full" src="{{ $siteSettings['youtube_playlist_embed_url'] }}" title="YouTube video playlist" allowfullscreen loading="lazy"></iframe>
-                </div>
+
+                @if ($leadVideo)
+                    <div class="grid gap-6 lg:grid-cols-12">
+                        {{-- Left Featured Video --}}
+                        <div class="lg:col-span-6">
+                            <div class="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
+                                <iframe id="ie-main-yt-player" class="h-full w-full" src="https://www.youtube-nocookie.com/embed/{{ $leadVideo['id'] }}?rel=0" title="{{ $leadVideo['title'] }}" allowfullscreen loading="lazy"></iframe>
+                            </div>
+                            <h3 id="ie-main-yt-title" class="mt-3 font-editorial text-xl font-bold leading-snug text-white">
+                                {{ $leadVideo['title'] }}
+                            </h3>
+                        </div>
+
+                        {{-- Right 2x2 Video Grid --}}
+                        <div class="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+                            @foreach ($gridVideos as $vid)
+                                <button type="button"
+                                        onclick="document.getElementById('ie-main-yt-player').src='https://www.youtube-nocookie.com/embed/{{ $vid['id'] }}?autoplay=1&rel=0'; document.getElementById('ie-main-yt-title').textContent={{ json_encode($vid['title']) }};"
+                                        class="group text-left">
+                                    <div class="relative aspect-video w-full overflow-hidden rounded-md bg-black">
+                                        <img src="{{ $vid['thumb'] }}" alt="{{ $vid['title'] }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy">
+                                        <span class="absolute bottom-2 right-2 flex h-7 w-9 items-center justify-center rounded bg-[#dc2626] text-white shadow">
+                                            <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </span>
+                                    </div>
+                                    <p class="mt-2 line-clamp-3 font-editorial text-sm font-semibold leading-snug text-[#e5e7eb] group-hover:text-white">
+                                        {{ $vid['title'] }}
+                                    </p>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <div class="aspect-video w-full overflow-hidden rounded-lg bg-black">
+                        <iframe class="h-full w-full" src="{{ $siteSettings['youtube_playlist_embed_url'] }}" title="YouTube video playlist" allowfullscreen loading="lazy"></iframe>
+                    </div>
+                @endif
             </section>
         @endif
     </div>
